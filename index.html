@@ -1,1 +1,41 @@
-<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>В кадре — свадебная камера</title><style>*{box-sizing:border-box}body{margin:0;background:#f4efe5;color:#292b24;font:16px system-ui}main{max-width:480px;margin:auto;padding:28px}h1{font:64px Georgia;margin:18px 0}small{letter-spacing:3px}section{background:#242820;color:#fff;border-radius:28px;padding:24px;margin:24px 0}button,label.action{display:block;width:100%;border:0;border-radius:40px;padding:18px;background:#d8e2ad;color:#222;font:bold 16px system-ui;text-align:center;cursor:pointer}video,img{width:100%;border-radius:16px}#photos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}p{line-height:1.6}button:disabled{opacity:.5}footer{font-size:13px;color:#666}</style><main><small>16 ИЮЛЯ 2027 · СВАДЬБА</small><h1>В кадре.</h1><p>Лови моменты, которые не увидит фотограф.</p><section><small>ТВОЯ ПЛЁНКА</small><h2 id="count">25 / 25</h2><video id="video" autoplay playsinline hidden></video><button id="start">Открыть камеру</button><button id="shot" hidden>Сделать кадр</button><p><label class="action">Выбрать фото<input id="file" type="file" accept="image/*" capture="environment" hidden></label></p><p id="status" role="status"></p></section><h2>До открытия галереи</h2><p id="timer"></p><h2>Твои кадры</h2><div id="photos"></div><footer>Демонстрационная версия. Снимки сохраняются только в этом браузере. Общая галерея пока не подключена.</footer></main><script>const $=id=>document.getElementById(id);let db,stream;const req=indexedDB.open('wedding-camera',1);req.onupgradeneeded=()=>req.result.createObjectStore('photos',{autoIncrement:true});req.onsuccess=()=>{db=req.result;render()};function render(){db.transaction('photos').objectStore('photos').getAll().onsuccess=e=>{let a=e.target.result;$('count').textContent=(25-a.length)+' / 25';$('shot').disabled=a.length>=25;$('file').disabled=a.length>=25;$('photos').replaceChildren(...a.map(b=>{let i=new Image;i.src=URL.createObjectURL(b);return i}))}}function save(blob){if(!db||!blob)return;let t=db.transaction('photos','readwrite'),s=t.objectStore('photos');s.count().onsuccess=e=>{if(e.target.result<25)s.add(blob);else $('status').textContent='Плёнка закончилась'};t.oncomplete=render;t.onerror=()=> $('status').textContent='Не удалось сохранить кадр'}$('start').onclick=async()=>{try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});$('video').srcObject=stream;$('video').hidden=false;$('shot').hidden=false;$('start').hidden=true}catch(e){$('status').textContent='Камера недоступна. Выбери фото из телефона.'}};$('shot').onclick=()=>{let v=$('video');if(!v.videoWidth)return;let c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);c.toBlob(save,'image/jpeg',.85)};$('file').onchange=e=>{save(e.target.files[0]);e.target.value=''};function tick(){let n=Math.max(0,Math.floor((Date.parse('2027-07-17T12:00:00+03:00')-Date.now())/1000));$('timer').textContent=Math.floor(n/86400)+' д. '+Math.floor(n%86400/3600)+' ч. '+Math.floor(n%3600/60)+' мин.'}tick();setInterval(tick,1000)</script></html>
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>В кадре — свадебная камера</title><style>[hidden]{display:none!important}video{max-height:52vh;background:#111}*{box-sizing:border-box}body{margin:0;background:#f4efe5;color:#292b24;font:16px system-ui}main{max-width:480px;margin:auto;padding:28px}h1{font:64px Georgia;margin:18px 0}small{letter-spacing:3px}section{background:#242820;color:#fff;border-radius:28px;padding:24px;margin:24px 0}button,label.action{display:block;width:100%;border:0;border-radius:40px;padding:18px;background:#d8e2ad;color:#222;font:bold 16px system-ui;text-align:center;cursor:pointer}video,img{width:100%;border-radius:16px}#photos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}p{line-height:1.6}button:disabled{opacity:.5}footer{font-size:13px;color:#666}</style><main><small>16 ИЮЛЯ 2027 · СВАДЬБА</small><h1>В кадре.</h1><p>Лови моменты, которые не увидит фотограф.</p><section><small>ТВОЯ ПЛЁНКА</small><h2 id="count">25 / 25</h2><video id="video" autoplay muted playsinline hidden></video><button id="start" disabled>Открыть камеру</button><button id="shot" disabled hidden>Сделать кадр</button><p><label class="action">Выбрать фото<input id="file" type="file" accept="image/*" disabled hidden></label></p><p id="status" role="status"></p></section><h2>До открытия галереи</h2><p id="timer"></p><h2>Твои кадры</h2><div id="photos"></div><footer>Демонстрационная версия. Снимки сохраняются только в этом браузере. Общая галерея пока не подключена.</footer></main><script>const $=id=>document.getElementById(id);let db,stream,full=false,opening=false;
+const videoEl=$('video');
+function controls(){
+  $('start').hidden=!!stream;
+  $('start').disabled=!db||full||opening;
+  $('shot').hidden=!stream;
+  $('shot').disabled=!stream||full||videoEl.readyState<2||!videoEl.videoWidth;
+  videoEl.hidden=!stream;
+}
+function stopCamera(){
+  stream?.getTracks().forEach(track=>track.stop());
+  stream=null;
+  videoEl.srcObject=null;
+  controls();
+}
+videoEl.onplaying=videoEl.onloadeddata=videoEl.onwaiting=controls;
+window.addEventListener('pagehide',stopCamera);
+const req=indexedDB.open('wedding-camera',1);req.onupgradeneeded=()=>req.result.createObjectStore('photos',{autoIncrement:true});req.onerror=()=> $('status').textContent='Хранилище недоступно. Открой сайт в обычной вкладке Safari или Chrome.';req.onsuccess=()=>{db=req.result;render()};function render(){db.transaction('photos').objectStore('photos').getAll().onsuccess=e=>{let a=e.target.result;$('count').textContent=(25-a.length)+' / 25';full=a.length>=25;
+if(full){stopCamera();$('status').textContent='Плёнка закончилась'}
+controls();$('file').disabled=a.length>=25;$('photos').replaceChildren(...a.map(b=>{let i=new Image;i.src=URL.createObjectURL(b);return i}))}}function save(blob){if(!db||!blob)return;let t=db.transaction('photos','readwrite'),s=t.objectStore('photos');s.count().onsuccess=e=>{if(e.target.result<25)s.add(blob);else $('status').textContent='Плёнка закончилась'};t.oncomplete=render;t.onerror=()=> $('status').textContent='Не удалось сохранить кадр'}$('start').onclick=async()=>{
+  if(opening||stream||full||!db)return;
+  opening=true;
+  controls();
+  $('status').textContent='Запускаем камеру…';
+  try{
+    const source=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
+    if(full){source.getTracks().forEach(t=>t.stop());return}
+    stream=source;
+    source.getVideoTracks()[0].onended=()=>{if(stream===source)stopCamera()};
+    videoEl.srcObject=source;
+    controls();
+    await videoEl.play();
+    if(stream===source)$('status').textContent='';
+  }catch(error){
+    stopCamera();
+    $('status').textContent=error.name==='NotAllowedError'
+      ?'Разреши доступ к камере в настройках сайта или выбери фото.'
+      :'Камера недоступна. Открой ссылку в Safari или Chrome либо выбери фото.';
+  }finally{opening=false;controls()}
+};
+$('shot').onclick=()=>{let v=$('video');if(!stream||full||v.readyState<2||!v.videoWidth)return;let c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);c.toBlob(save,'image/jpeg',.85)};$('file').onchange=e=>{save(e.target.files[0]);e.target.value=''};function tick(){let n=Math.max(0,Math.floor((Date.parse('2027-07-17T12:00:00+03:00')-Date.now())/1000));$('timer').textContent=Math.floor(n/86400)+' д. '+Math.floor(n%86400/3600)+' ч. '+Math.floor(n%3600/60)+' мин.'}tick();setInterval(tick,1000)</script></html>
