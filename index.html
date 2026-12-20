@@ -24,11 +24,11 @@ h1{font-size:10cqw;letter-spacing:.035em}
 .seal{width:min(34cqw,23svh);position:absolute;top:42%;left:50%;transform:translate(-50%,-50%);filter:drop-shadow(1px 2px 2px #190914)}
 #hint{position:absolute;top:72%;left:0;right:0;line-height:1.55}
 .open .fold{transform:rotateX(115deg)}.open .front{transform:translateY(105%)}#envelope.open:before{opacity:0}
-.hero{height:max(510px,calc(100svh - 44cqw));position:relative;display:grid;place-items:center;padding-top:12cqw;background:linear-gradient(transparent 8%,var(--bg) 46%),url(velvet.webp) center top/100% 48% no-repeat}
+.hero{height:max(510px,calc(100svh - 44cqw));position:relative;display:grid;place-items:center;padding-top:12cqw;background:linear-gradient(transparent 8%,var(--bg) 46%),url(hydrangea.webp) center top/100% 48% no-repeat}
 .hero .small{margin:8cqw 0 6cqw}
 .jump{display:block;margin:auto;padding:14px;letter-spacing:.12em;font-size:10px;text-transform:uppercase}
 .jump:after{content:'⌄';display:block;font:22px serif}
-.invite{aspect-ratio:480/921;position:relative;background:url(bouquet.webp) center/cover;mask-image:linear-gradient(transparent,#000 6%,#000 94%,transparent)}
+.invite{aspect-ratio:480/921;position:relative;background:url(bouquet-hd.webp) center/cover;mask-image:linear-gradient(transparent,#000 6%,#000 94%,transparent)}
 .arch{background:linear-gradient(150deg,#ded8e5,#f3e8ea);color:#281c28;border-radius:50cqw 50cqw 0 0}
 .note{position:absolute;inset:36% 7% 5%;display:flex;flex-direction:column;justify-content:center;padding:11% 6% 0}
 .note p,.instructions{font-size:clamp(10px,2.9cqw,14px);text-transform:uppercase;letter-spacing:.055em;line-height:1.48}
@@ -39,7 +39,7 @@ h1{font-size:10cqw;letter-spacing:.035em}
 .date{font-size:16cqw;line-height:.96;color:#f8e9ed;padding:9cqw 0 0;background:radial-gradient(ellipse at bottom,#492737,transparent 71%)}
 .date i{display:block;font-size:6cqw;color:var(--gold);line-height:.6}
 .photo{width:100%;display:block;margin-top:-3cqw;mask-image:linear-gradient(transparent,#000 19%,#000 78%,transparent)}
-#camera{padding:0 7% 8cqw;margin-top:8cqw;background:linear-gradient(transparent 54%,var(--bg) 99%) center top/100% 37.4cqw no-repeat,url(wine.webp) center top/100% auto no-repeat;scroll-margin-top:10px}
+#camera{padding:0 7% 8cqw;margin-top:8cqw;background:linear-gradient(transparent 54%,var(--bg) 99%) center top/100% 37.4cqw no-repeat,url(hydrangea.webp) center top/100% auto no-repeat;scroll-margin-top:10px}
 .film{position:relative;top:31cqw;margin-bottom:44cqw;padding:23cqw 5cqw 10cqw}
 #count{margin:5cqw auto;font:italic 9cqw Georgia,serif}
 video{width:100%;max-height:47svh;background:#160f15;border-radius:12px;margin-bottom:12px}
@@ -79,10 +79,78 @@ video{width:100%;max-height:47svh;background:#160f15;border-radius:12px;margin-b
 .notice{font-size:13px;margin:0 auto 18px;max-width:28em;color:#e0cfd8}
 @media(max-height:500px){#camera video{max-height:39svh}.film.active{padding:10px;border-radius:12px}.active #count{font-size:17px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* Keep the photographic backgrounds independent of text scaling. */
+body{background:#140e16}
+main,#envelope{width:100%}
+.hero{height:100svh;min-height:510px;padding:0 0 8svh;background:linear-gradient(180deg,#10061222,#12081855 60%,var(--bg)),url(hydrangea.webp) 60% center/cover}
+.hero>div{text-shadow:0 2px 20px #120616}
+.hero .pill{background:#f9edf1;color:#401b2c;text-shadow:none;font-weight:600;min-width:170px;min-height:50px}
+.hero .pill:hover{background:#ffdfcd}
+.hero .small,.jump,#hint,.pill{font-size:13px}
+.hero .small{letter-spacing:.21em}
+.jump{margin-top:12px}
+h1{font-size:clamp(38px,10.4vw,70px)}
+.invite{background-image:url(bouquet-hd.webp);aspect-ratio:3/5}
+.note{inset:36% 7% 6%;padding:10% 3% 0}
+.note p,.instructions{font:400 clamp(14px,3.8vw,19px)/1.52 Arial,sans-serif;letter-spacing:0;text-transform:none}
+.note p{margin:5cqw auto 0}
+.palette{max-width:170px}
+#camera{background:linear-gradient(var(--bg),transparent 30%,var(--bg) 100%) center top/100% 80cqw no-repeat,url(hydrangea.webp) 100% top/auto 80cqw no-repeat}
+.notice,footer,#status{font-size:15px}
+#choose,#switch,#stop{font-size:16px}
+#photos button{min-width:0}
+#photos img{height:100%}
+#viewer .small{font-size:13px}
+@media(max-width:359px){
+.invite{aspect-ratio:3/5.6}
+.note p{font-size:13px}
+.film .pill{padding-inline:13px;font-size:12px}
+}
+@media(min-width:700px){
+body.closed:before{content:'';position:fixed;inset:0;z-index:9;background:linear-gradient(#15091722,#10061355),url(hydrangea.webp) center/cover;pointer-events:none;transition:opacity .7s .3s}
+body.closed:has(#envelope.open):before{opacity:0}
+#envelope{width:min(72vw,111svh,940px);height:min(46.45vw,71.61svh,606px);aspect-ratio:1.55;border-radius:12px;box-shadow:0 28px 80px #080209bb,inset 0 0 0 1px #e6bd9340;transition:box-shadow .65s}
+#envelope.open{box-shadow:none}
+#envelope .seal{width:15cqw;top:39%}
+#envelope #hint{font-size:clamp(13px,1.65cqw,16px);letter-spacing:.22em}
+#hint br{display:none}
+#hint br+*{margin-left:5px}
+.hero{min-height:540px;padding:0 12% 0 0;background:linear-gradient(180deg,#12071411 50%,var(--bg)),radial-gradient(ellipse at 42% 50%,#10061566,transparent 65%),url(hydrangea.webp) center/cover}
+h1{font-size:clamp(64px,min(7.5vw,12vh),124px);letter-spacing:.015em}
+h2{font-size:clamp(34px,3.8vw,56px)}
+.hero .small{margin:36px 0;font-size:17px}
+.pill{font-size:15px;min-height:52px;padding:14px 32px}
+.jump{font-size:14px}
+.spread{width:min(92%,1200px);margin:65px auto 95px;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:0 5%}
+.invite{grid-row:1/4;aspect-ratio:2/3;border-radius:48% 48% 6px 6px;mask-image:none;overflow:hidden}
+.note{inset:32% 7% 6%;padding:12% 2% 0}
+.note p,.instructions{font-size:clamp(14px,1.4vw,19px);margin:22px auto 0}
+.note p{margin-top:5%}
+.note h2{font-size:clamp(30px,3.3vw,48px)}
+.story{padding:10px 0}
+.palette{margin:24px auto 0;width:32%}
+.date{display:flex;justify-content:center;align-items:center;gap:.22em;font-size:clamp(40px,5vw,75px);padding:24px 0 0;background:none}
+.date i{font-size:.6em}
+.photo{margin:0 auto;width:85%;max-height:400px;object-fit:cover;mask-image:radial-gradient(ellipse closest-side,#000 64%,transparent 100%)}
+#camera{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:5%;padding:90px max(5%,calc((100% - 1200px)/2));background:linear-gradient(var(--bg),transparent 22%,transparent 78%,var(--bg)),linear-gradient(90deg,#14091633,#160b18cf),url(hydrangea.webp) center top/cover;scroll-margin:0}
+.film{width:100%;margin:0 auto;padding:clamp(100px,10vw,155px) 25px 65px;border-radius:350px 350px 8px 8px}
+#count{font-size:48px;margin:26px 0}
+.film.active{border-radius:24px;padding:20px}
+.film .pill{min-width:min(100%,260px)}
+.album{padding:42px 18px;border-block:1px solid #efc49855;background:#130b18b5}
+.notice{margin:24px auto;line-height:1.65;font-size:16px}
+#photos{margin:28px auto 0;gap:10px;max-height:65vh;overflow:auto;font-size:16px}
+footer{padding:45px 20px 70px}
+}
+@media(min-width:700px) and (max-width:900px){
+.note p{font-size:13px}.note h2{font-size:28px}.note{inset:30% 5% 5%}
+.film .pill{padding-inline:15px;font-size:13px}
+}
 </style></head>
 <body class="closed">
 <button id="envelope" aria-label="Открыть конверт">
-<span class="front"><span id="hint">Нажмите<br>на конверт</span></span>
+<span class="front"><span id="hint">Нажмите <br>на конверт</span></span>
 <span class="fold"><span class="lid"></span>
 <svg class="seal" viewBox="0 0 100 140" aria-hidden="true">
 <defs><linearGradient id="gold" x2="1" y2="1"><stop stop-color="#ffe2aa"/><stop offset="1" stop-color="#bb804b"/></linearGradient>
@@ -94,11 +162,11 @@ video{width:100%;max-height:47svh;background:#160f15;border-radius:12px;margin-b
 <main inert>
 <header class="hero"><div><h1>Свадебная<br>камера</h1><p class="small">16 &nbsp; / &nbsp; июля &nbsp; / &nbsp; 2027</p>
 <a href="#camera" class="pill">К съёмке</a><a href="#welcome" class="jump">Листайте вниз</a></div></header>
-<section class="invite" id="welcome"><div class="arch note"><h2>Дорогие<br>родные<br>и друзья!</h2><p>Мы хотим запомнить этот день<br>таким, каким его увидите вы.<br>Ловите улыбки, объятия<br>и смешные случайности.</p></div></section>
+<div class="spread"><section class="invite" id="welcome"><div class="arch note"><h2>Дорогие<br>родные<br>и друзья!</h2><p>Мы хотим запомнить этот день<br>таким, каким его увидите вы.<br>Ловите улыбки, объятия<br>и смешные случайности.</p></div></section>
 <section class="story"><h2>Ваша плёнка</h2><p class="instructions">У каждого из вас 25 кадров.<br>Откройте камеру, разрешите доступ<br>и нажмите «Сделать кадр».</p>
 <img class="palette" alt="" src="palette.webp"></section>
 <div class="date" aria-label="16 июля 2027">16<i>·</i>07<i>·</i>27</div>
-<img class="photo" src="dessert.webp" alt="Розовый десерт и голубые гортензии">
+<img class="photo" loading="lazy" width="1100" height="880" style="height:auto" src="dessert-hd.webp" alt="Розовый десерт и голубые гортензии"></div>
 <section id="camera"><div id="film" class="arch film">
 <h2>В кадре</h2><div id="count" aria-label="Осталось кадров" aria-live="polite">25 / 25</div>
 <video id="video" autoplay muted playsinline hidden></video>
@@ -107,7 +175,7 @@ video{width:100%;max-height:47svh;background:#160f15;border-radius:12px;margin-b
 <button id="switch" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 11a9 9 0 0 1 16-5l2 3m0-6v6h-6M21 13A9 9 0 0 1 5 18l-2-3m0 6v-6h6"/></svg>Сменить</button><button id="stop" hidden>Закрыть</button>
 <button id="choose" disabled>Выбрать фото</button><input id="file" type="file" accept="image/*" disabled hidden>
 <p id="status" role="status"></p></div>
-<h2>Ваши кадры</h2><p class="notice">Снимки хранятся только в этом браузере.<br>Нажмите на фото, чтобы сохранить его на устройство.</p><div id="photos"></div></section>
+<div class="album"><h2>Ваши кадры</h2><p class="notice">Снимки хранятся только в этом браузере.<br>Нажмите на фото, чтобы сохранить его на устройство.</p><div id="photos"></div></div></section>
 <footer><div class="small">16 &nbsp; / &nbsp; июля &nbsp; / &nbsp; 2027</div><p>Общая галерея пока не подключена.</p><a class="pill" href="#camera">К камере ↑</a></footer>
 <dialog id="viewer" aria-label="Просмотр снимков">
 <div class="row"><span id="number" class="small" aria-live="polite"></span><button id="close" aria-label="Закрыть просмотр">×</button></div>
