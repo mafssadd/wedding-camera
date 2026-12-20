@@ -1,4 +1,88 @@
-<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>В кадре — свадебная камера</title><link rel="shortcut icon" href="./favicon.ico"><link rel="icon" type="image/png" sizes="32x32" href="./w-32.png"><link rel="apple-touch-icon" sizes="180x180" href="./w-180.png"><style>[hidden]{display:none!important}video{max-height:52vh;background:#111}*{box-sizing:border-box}body{margin:0;background:#f4efe5;color:#292b24;font:16px system-ui}main{max-width:480px;margin:auto;padding:28px}h1{font:64px Georgia;margin:18px 0}small{letter-spacing:3px}section{background:#242820;color:#fff;border-radius:28px;padding:24px;margin:24px 0}button,label.action{display:block;width:100%;border:0;border-radius:40px;padding:18px;background:#d8e2ad;color:#222;font:bold 16px system-ui;text-align:center;cursor:pointer}video,img{width:100%;border-radius:16px}#photos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}p{line-height:1.6}button:disabled{opacity:.5}footer{font-size:13px;color:#666}</style><main><small>16 ИЮЛЯ 2027 · СВАДЬБА</small><h1>В кадре.</h1><p>Лови моменты, которые не увидит фотограф.</p><section><small>ТВОЯ ПЛЁНКА</small><h2 id="count">25 / 25</h2><video id="video" autoplay muted playsinline hidden></video><button id="start" disabled>Открыть камеру</button><button id="shot" disabled hidden>Сделать кадр</button><p><label class="action">Выбрать фото<input id="file" type="file" accept="image/*" disabled hidden></label></p><p id="status" role="status"></p></section><h2>До открытия галереи</h2><p id="timer"></p><h2>Твои кадры</h2><div id="photos"></div><footer>Демонстрационная версия. Снимки сохраняются только в этом браузере. Общая галерея пока не подключена.</footer></main><script>const $=id=>document.getElementById(id);let db,stream,full=false,opening=false;
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>В кадре — свадебная камера</title><link rel="shortcut icon" href="./favicon.ico"><link rel="icon" type="image/png" sizes="32x32" href="./w-32.png"><link rel="apple-touch-icon" sizes="180x180" href="./w-180.png"><meta name="theme-color" content="#351525">
+<style>
+*{box-sizing:border-box} [hidden]{display:none!important}
+:root{color-scheme:dark;--paper:#f6edf2;--bg:#120e17;--gold:#e4ba83}
+body{margin:0;color:var(--paper);background:#0d0911;text-align:center;font:14px/1.5 Arial,sans-serif}
+body.closed{overflow:hidden}html{scroll-behavior:smooth}
+main,#envelope{width:min(100%,520px);margin:auto;container-type:inline-size}
+main{background:var(--bg);overflow:hidden;box-shadow:0 0 100px #37152666}
+button,a{color:inherit;cursor:pointer;text-decoration:none;font:inherit;-webkit-tap-highlight-color:transparent}
+button{border:none;background:none;padding:0}
+button:disabled{opacity:.55;cursor:default}
+.small,.pill,#hint{font:500 clamp(10px,2.7cqw,13px)/1.45 Arial,sans-serif;text-transform:uppercase;letter-spacing:.13em}
+h1,h2,.date{font:400 8.5cqw/1.02 'Times New Roman',serif;text-transform:uppercase;letter-spacing:-.025em;margin:0}
+h1{font-size:10cqw;letter-spacing:.035em}
+.pill{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:12px 25px;border:1px solid #fff6;border-radius:50px;background:#ffffff0d;transition:.25s}
+.pill:hover{background:#ffffff20}
+#envelope{display:block;height:100vh;height:100dvh;position:fixed;inset:0;z-index:10;perspective:1200px;overflow:hidden;isolation:isolate}
+#envelope:before,.front,.lid{content:'';position:absolute;inset:0;background:linear-gradient(112deg,#24101d,#55263e 95%)}
+#envelope:before{transition:opacity .6s .45s}
+.front{background:linear-gradient(35deg,#210d1c,#52233c 80%);clip-path:polygon(0 39%,50% 63%,100% 39%,100% 100%,0 100%);transition:transform 1s .45s}
+.front:before{content:'';position:absolute;inset:0;clip-path:polygon(0 68%,50% 48%,100% 68%,100% 100%,0 100%);background:linear-gradient(20deg,#240f1e,#612c45)}
+.fold{position:absolute;inset:0;filter:drop-shadow(0 7px 5px #0e0511b3);transition:transform 1s cubic-bezier(.58,.05,.22,1);transform-origin:top}
+.lid{clip-path:polygon(0 0,100% 0,100% 38%,56% 61%,53% 62%,50% 62.4%,47% 62%,44% 61%,0 38%);background:linear-gradient(105deg,#2c1122,#592741)}
+.seal{width:min(34cqw,23svh);position:absolute;top:42%;left:50%;transform:translate(-50%,-50%);filter:drop-shadow(1px 2px 2px #190914)}
+#hint{position:absolute;top:72%;left:0;right:0;line-height:1.55}
+.open .fold{transform:rotateX(115deg)}.open .front{transform:translateY(105%)}#envelope.open:before{opacity:0}
+.hero{height:max(510px,calc(100svh - 44cqw));position:relative;display:grid;place-items:center;padding-top:12cqw;background:linear-gradient(transparent 30%,var(--bg) 100%),url(velvet.webp) center top/100% 48% no-repeat}
+.hero .small{margin:8cqw 0 6cqw}
+.jump{display:block;margin:auto;padding:14px;letter-spacing:.12em;font-size:10px;text-transform:uppercase}
+.jump:after{content:'⌄';display:block;font:22px serif}
+.invite{aspect-ratio:480/921;position:relative;background:url(bouquet.webp) center/cover;mask-image:linear-gradient(transparent,#000 6%,#000 94%,transparent)}
+.arch{background:linear-gradient(150deg,#ded8e5,#f3e8ea);color:#281c28;border-radius:50cqw 50cqw 0 0}
+.note{position:absolute;inset:36% 7% 5%;display:flex;flex-direction:column;justify-content:center;padding:11% 6% 0}
+.note p,.instructions{font-size:clamp(10px,2.9cqw,14px);text-transform:uppercase;letter-spacing:.055em;line-height:1.48}
+.note p{margin:6cqw auto 0}
+.palette{width:63%;display:block;margin:6cqw auto 0}
+.story{padding:18cqw 9cqw 7cqw}
+.instructions{margin:7cqw auto;max-width:31em}
+.date{font-size:16cqw;line-height:.96;color:#f8e9ed;padding:9cqw 0 0;background:radial-gradient(ellipse at bottom,#492737,transparent 71%)}
+.date i{display:block;font-size:6cqw;color:var(--gold);line-height:.6}
+.photo{width:100%;display:block;margin-top:-3cqw;mask-image:linear-gradient(transparent,#000 19%,#000 78%,transparent)}
+#camera{padding:0 7% 8cqw;margin-top:8cqw;background:url(wine.webp) center top/100% auto no-repeat;scroll-margin-top:10px}
+.film{position:relative;top:31cqw;margin-bottom:32cqw;padding:23cqw 5cqw 10cqw}
+#count{margin:5cqw auto;font:italic 9cqw Georgia,serif}
+video{width:100%;max-height:47svh;background:#160f15;border-radius:12px;margin-bottom:12px}
+.film .pill{background:#3c182d;color:white;min-width:80%}
+#choose,#stop{display:block;margin:8px auto;padding:10px;text-decoration:underline;text-underline-offset:4px}
+#status:empty{display:none}
+#photos{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:6cqw auto}
+#photos img{width:100%;aspect-ratio:3/4;object-fit:cover}
+footer{padding:5cqw 8cqw 15cqw;color:#dbcedb;font-size:13px}
+#timer{font:6cqw Georgia,serif;margin:4cqw 0 9cqw}
+@media(prefers-reduced-motion:reduce){*,:before{transition:none!important}}
+</style></head>
+<body class="closed">
+<button id="envelope" aria-label="Открыть конверт">
+<span class="front"><span id="hint">Нажмите<br>на конверт</span></span>
+<span class="fold"><span class="lid"></span>
+<svg class="seal" viewBox="0 0 100 140" aria-hidden="true">
+<defs><linearGradient id="gold" x2="1" y2="1"><stop stop-color="#ffe2aa"/><stop offset="1" stop-color="#bb804b"/></linearGradient>
+<g id="petal" fill="url(#gold)" stroke="#70402c" stroke-width=".45"><path d="M0 0C-16 -2 -5 -15 0 -3C5 -16 16 -3 2 0C17 3 4 15 0 2C-6 15 -14 2 0 0Z"/><circle r="1.5" fill="#ffe3a1"/></g></defs>
+<ellipse cx="50" cy="70" rx="46" ry="65" fill="none" stroke="#e7bf92" stroke-width=".7"/>
+<path d="M47 120Q59 99 44 71L32 54M45 73L49 51M51 92L62 78M43 69L64 47" fill="none" stroke="#dab077" stroke-width="1.2"/>
+<path d="M55 91Q52 72 79 72Q75 91 55 91" fill="url(#gold)"/><path d="M54 91L75 75" stroke="#96663e" fill="none"/>
+<use href="#petal" transform="translate(50 26) rotate(0) scale(0.85)"/><use href="#petal" transform="translate(40 31) rotate(37) scale(1)"/><use href="#petal" transform="translate(60 32) rotate(74) scale(1)"/><use href="#petal" transform="translate(30 39) rotate(111) scale(0.85)"/><use href="#petal" transform="translate(50 39) rotate(148) scale(1)"/><use href="#petal" transform="translate(69 41) rotate(185) scale(1)"/><use href="#petal" transform="translate(39 46) rotate(222) scale(0.85)"/><use href="#petal" transform="translate(59 48) rotate(259) scale(1)"/><use href="#petal" transform="translate(25 51) rotate(296) scale(1)"/><use href="#petal" transform="translate(47 55) rotate(333) scale(0.85)"/><use href="#petal" transform="translate(69 54) rotate(370) scale(1)"/><use href="#petal" transform="translate(34 58) rotate(407) scale(1)"/></svg></span></button>
+<main inert>
+<header class="hero"><div><h1>Свадебная<br>камера</h1><p class="small">16 &nbsp; / &nbsp; июля &nbsp; / &nbsp; 2027</p>
+<a href="#camera" class="pill">К съёмке</a><a href="#welcome" class="jump">Листайте вниз</a></div></header>
+<section class="invite" id="welcome"><div class="arch note"><h2>Дорогие<br>родные<br>и друзья!</h2><p>Мы хотим запомнить этот день<br>таким, каким его увидите вы.<br>Ловите улыбки, объятия<br>и смешные случайности.</p></div></section>
+<section class="story"><h2>Ваша плёнка</h2><p class="instructions">У каждого из вас 25 кадров.<br>Откройте камеру, разрешите доступ<br>и нажмите «Сделать кадр».</p>
+<img class="palette" alt="" src="palette.webp"></section>
+<div class="date" aria-label="16 июля 2027">16<i>·</i>07<i>·</i>27</div>
+<img class="photo" src="dessert.webp" alt="Розовый десерт и голубые гортензии">
+<section id="camera"><div class="arch film">
+<h2>В кадре</h2><div id="count">25 / 25</div>
+<video id="video" autoplay muted playsinline hidden></video>
+<button class="pill" id="start" disabled>Открыть камеру</button>
+<button class="pill" id="shot" disabled hidden>Сделать кадр</button>
+<button id="stop" hidden>Закрыть камеру</button>
+<button id="choose" disabled>Выбрать фото</button><input id="file" type="file" accept="image/*" disabled hidden>
+<p id="status" role="status"></p></div>
+<h2>Ваши кадры</h2><div id="photos"></div></section>
+<footer><div class="small">До открытия галереи</div><div id="timer"></div>Снимки хранятся только в этом браузере.<br>Общая галерея пока не подключена.</footer></main>
+<script>
+const $=id=>document.getElementById(id);let db,stream,full=false,opening=false;
 const videoEl=$('video');
 function controls(){
   $('start').hidden=!!stream;
@@ -6,6 +90,8 @@ function controls(){
   $('shot').hidden=!stream;
   $('shot').disabled=!stream||full||videoEl.readyState<2||!videoEl.videoWidth;
   videoEl.hidden=!stream;
+  $('stop').hidden=!stream;
+  $('choose').disabled=!db||full;
 }
 function stopCamera(){
   stream?.getTracks().forEach(track=>track.stop());
@@ -17,7 +103,8 @@ videoEl.onplaying=videoEl.onloadeddata=videoEl.onwaiting=controls;
 window.addEventListener('pagehide',stopCamera);
 const req=indexedDB.open('wedding-camera',1);req.onupgradeneeded=()=>req.result.createObjectStore('photos',{autoIncrement:true});req.onerror=()=> $('status').textContent='Хранилище недоступно. Открой сайт в обычной вкладке Safari или Chrome.';req.onsuccess=()=>{db=req.result;render()};function render(){db.transaction('photos').objectStore('photos').getAll().onsuccess=e=>{let a=e.target.result;$('count').textContent=(25-a.length)+' / 25';full=a.length>=25;
 if(full){stopCamera();$('status').textContent='Плёнка закончилась'}
-controls();$('file').disabled=a.length>=25;$('photos').replaceChildren(...a.map(b=>{let i=new Image;i.src=URL.createObjectURL(b);return i}))}}function save(blob){if(!db||!blob)return;let t=db.transaction('photos','readwrite'),s=t.objectStore('photos');s.count().onsuccess=e=>{if(e.target.result<25)s.add(blob);else $('status').textContent='Плёнка закончилась'};t.oncomplete=render;t.onerror=()=> $('status').textContent='Не удалось сохранить кадр'}$('start').onclick=async()=>{
+controls();$('file').disabled=a.length>=25;for(const img of $('photos').children) URL.revokeObjectURL(img.src);
+$('photos').replaceChildren(...a.map(b=>{let i=new Image;i.src=URL.createObjectURL(b);return i}))}}function save(blob){if(!db||!blob)return;let t=db.transaction('photos','readwrite'),s=t.objectStore('photos');s.count().onsuccess=e=>{if(e.target.result<25)s.add(blob);else $('status').textContent='Плёнка закончилась'};t.oncomplete=render;t.onerror=()=> $('status').textContent='Не удалось сохранить кадр'}$('start').onclick=async()=>{
   if(opening||stream||full||!db)return;
   opening=true;
   controls();
@@ -38,4 +125,21 @@ controls();$('file').disabled=a.length>=25;$('photos').replaceChildren(...a.map(
       :'Камера недоступна. Открой ссылку в Safari или Chrome либо выбери фото.';
   }finally{opening=false;controls()}
 };
-$('shot').onclick=()=>{let v=$('video');if(!stream||full||v.readyState<2||!v.videoWidth)return;let c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);c.toBlob(save,'image/jpeg',.85)};$('file').onchange=e=>{save(e.target.files[0]);e.target.value=''};function tick(){let n=Math.max(0,Math.floor((Date.parse('2027-07-17T12:00:00+03:00')-Date.now())/1000));$('timer').textContent=Math.floor(n/86400)+' д. '+Math.floor(n%86400/3600)+' ч. '+Math.floor(n%3600/60)+' мин.'}tick();setInterval(tick,1000)</script></html>
+$('shot').onclick=()=>{let v=$('video');if(!stream||full||v.readyState<2||!v.videoWidth)return;let c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);c.toBlob(save,'image/jpeg',.85)};$('file').onchange=e=>{save(e.target.files[0]);e.target.value=''};function tick(){let n=Math.max(0,Math.floor((Date.parse('2027-07-17T12:00:00+03:00')-Date.now())/1000));$('timer').textContent=Math.floor(n/86400)+' д. '+Math.floor(n%86400/3600)+' ч. '+Math.floor(n%3600/60)+' мин.'}tick();setInterval(tick,1000)
+$('stop').onclick=stopCamera;
+$('choose').onclick=()=>$('file').click();
+const cover=$('envelope'),main=document.querySelector('main');
+function reveal(){
+ cover.hidden=true;
+ document.body.classList.remove('closed');
+ main.inert=false;
+}
+cover.onclick=()=>{
+ cover.disabled=true;
+ cover.classList.add('open');
+ setTimeout(reveal,matchMedia('(prefers-reduced-motion: reduce)').matches?0:1450);
+};
+if(location.hash==='#camera'||location.hash==='#welcome'){
+ reveal();$(location.hash.slice(1)).scrollIntoView()
+}else window.scrollTo({top:0,behavior:"instant"});
+</script></body></html>
